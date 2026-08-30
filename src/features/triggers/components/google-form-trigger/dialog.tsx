@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { CopyIcon, RotateCcwIcon, SaveIcon } from "lucide-react";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,9 +16,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { CopyIcon, RotateCcwIcon, SaveIcon } from "lucide-react";
-import { useParams } from "next/navigation";
-import { toast } from "sonner";
 import { generateGoogleFormScript } from "./utils";
 
 export interface GoogleFormTriggerData extends Record<string, unknown> {
@@ -28,7 +28,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   onSubmit?: (values: GoogleFormTriggerData) => void;
   defaultValues?: Partial<GoogleFormTriggerData>;
-};
+}
 
 export const GoogleFormTriggerDialog = ({
   open,
@@ -43,9 +43,14 @@ export const GoogleFormTriggerDialog = ({
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
   const defaultWebhookUrl = `${baseUrl}/api/webhooks/google-form?workflowId=${workflowId}`;
 
-  const [webhookUrl, setWebhookUrl] = useState(defaultValues.customWebhookUrl || defaultWebhookUrl);
+  const [webhookUrl, setWebhookUrl] = useState(
+    defaultValues.customWebhookUrl || defaultWebhookUrl,
+  );
   const [scriptContent, setScriptContent] = useState(
-    defaultValues.customScript || generateGoogleFormScript(defaultValues.customWebhookUrl || defaultWebhookUrl)
+    defaultValues.customScript ||
+      generateGoogleFormScript(
+        defaultValues.customWebhookUrl || defaultWebhookUrl,
+      ),
   );
 
   // Sync state when dialog opens with new defaults
@@ -53,7 +58,9 @@ export const GoogleFormTriggerDialog = ({
     if (open) {
       const currentUrl = defaultValues.customWebhookUrl || defaultWebhookUrl;
       setWebhookUrl(currentUrl);
-      setScriptContent(defaultValues.customScript || generateGoogleFormScript(currentUrl));
+      setScriptContent(
+        defaultValues.customScript || generateGoogleFormScript(currentUrl),
+      );
     }
   }, [open, defaultValues, defaultWebhookUrl]);
 
@@ -105,7 +112,8 @@ export const GoogleFormTriggerDialog = ({
           <DialogTitle>Google Form Trigger Configuration</DialogTitle>
           <DialogDescription>
             Use this webhook URL in your Google Form's Apps Script to trigger
-            this workflow when a form is submitted. You can edit the URL or customize the script below.
+            this workflow when a form is submitted. You can edit the URL or
+            customize the script below.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-6 mt-2">
@@ -138,15 +146,29 @@ export const GoogleFormTriggerDialog = ({
             <ol className="text-xs sm:text-sm text-muted-foreground space-y-1 list-decimal list-inside">
               <li>Open your Google Form</li>
               <li>Click the three dots menu → Script editor</li>
-              <li>Copy and paste the script below into the Google Apps Script editor</li>
-              <li>Save the project and click "Triggers" (alarm clock icon) → Add Trigger</li>
-              <li>Choose: function <code className="bg-background px-1 py-0.5 rounded">onFormSubmit</code> → From form → On form submit → Save</li>
+              <li>
+                Copy and paste the script below into the Google Apps Script
+                editor
+              </li>
+              <li>
+                Save the project and click "Triggers" (alarm clock icon) → Add
+                Trigger
+              </li>
+              <li>
+                Choose: function{" "}
+                <code className="bg-background px-1 py-0.5 rounded">
+                  onFormSubmit
+                </code>{" "}
+                → From form → On form submit → Save
+              </li>
             </ol>
           </div>
 
           <div className="rounded-lg bg-muted p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="font-medium text-sm">Google Apps Script (Interactive & Editable):</h4>
+              <h4 className="font-medium text-sm">
+                Google Apps Script (Interactive & Editable):
+              </h4>
               <Button
                 type="button"
                 variant="outline"
@@ -158,7 +180,8 @@ export const GoogleFormTriggerDialog = ({
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              You can view, edit, and add custom Javascript/Apps Script logic directly below:
+              You can view, edit, and add custom Javascript/Apps Script logic
+              directly below:
             </p>
             <Textarea
               value={scriptContent}
@@ -169,19 +192,21 @@ export const GoogleFormTriggerDialog = ({
           </div>
 
           <div className="rounded-lg bg-muted p-4 space-y-2">
-            <h4 className="font-medium text-sm">Available Variables in Downstream Nodes</h4>
+            <h4 className="font-medium text-sm">
+              Available Variables in Downstream Nodes
+            </h4>
             <ul className="text-xs sm:text-sm text-muted-foreground space-y-1">
               <li>
                 <code className="bg-background px-1 py-0.5 rounded text-foreground font-mono">
                   {"{{googleForm.respondentEmail}}"}
-                </code>
-                {" "}- Respondent's email address
+                </code>{" "}
+                - Respondent's email address
               </li>
               <li>
                 <code className="bg-background px-1 py-0.5 rounded text-foreground font-mono">
                   {"{{googleForm.responses['Question Name']}}"}
-                </code>
-                {" "}- Specific answer by question title
+                </code>{" "}
+                - Specific answer by question title
               </li>
               <li>
                 <code className="bg-background px-1 py-0.5 rounded text-foreground font-mono">

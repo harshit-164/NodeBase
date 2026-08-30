@@ -1,5 +1,11 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import z from "zod";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -19,19 +25,14 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import z from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 const formSchema = z.object({
   variableName: z
     .string()
     .min(1, { message: "Variable name is required" })
-    .regex(/^[A-Za-z_$][A-Za-z0-9_$]*$/, { 
-      message: "Variable name must start with a letter or underscore and container only letters, numbers, and underscores",
+    .regex(/^[A-Za-z_$][A-Za-z0-9_$]*$/, {
+      message:
+        "Variable name must start with a letter or underscore and container only letters, numbers, and underscores",
     }),
   credentialId: z.string().optional(),
   systemPrompt: z.string().optional(),
@@ -45,7 +46,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   onSubmit: (values: z.infer<typeof formSchema>) => void;
   defaultValues?: Partial<GeminiFormValues>;
-};
+}
 
 export const GeminiDialog = ({
   open,
@@ -103,10 +104,7 @@ export const GeminiDialog = ({
                 <FormItem>
                   <FormLabel>Variable Name</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="myGemini"
-                      {...field}
-                    />
+                    <Input placeholder="myGemini" {...field} />
                   </FormControl>
                   <FormDescription>
                     Use this name to reference the result in other nodes:{" "}
@@ -120,7 +118,9 @@ export const GeminiDialog = ({
             <div className="space-y-2">
               <FormLabel>API Key</FormLabel>
               <div className="flex items-center gap-2 p-3 rounded-md bg-muted/50 border">
-                <Badge variant="secondary" className="text-xs">Hardcoded</Badge>
+                <Badge variant="secondary" className="text-xs">
+                  Hardcoded
+                </Badge>
                 <span className="text-sm text-muted-foreground">
                   Using GEMINI_API_KEY from .env file
                 </span>
@@ -130,7 +130,9 @@ export const GeminiDialog = ({
             <div className="space-y-2">
               <FormLabel>Model</FormLabel>
               <div className="flex items-center gap-2 p-3 rounded-md bg-muted/50 border">
-                <Badge variant="secondary" className="text-xs">Hardcoded</Badge>
+                <Badge variant="secondary" className="text-xs">
+                  Hardcoded
+                </Badge>
                 <span className="text-sm font-mono">gemini-2.5-flash</span>
               </div>
             </div>
@@ -139,41 +141,44 @@ export const GeminiDialog = ({
               control={form.control}
               name="systemPrompt"
               render={({ field }) => (
-              <FormItem>
-                <FormLabel>System Prompt (Optional)</FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder="You are a helpful assistant."
-                    className="min-h-[80px] font-mono text-sm"
-                    {...field}
-                  />
-                </FormControl>
+                <FormItem>
+                  <FormLabel>System Prompt (Optional)</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="You are a helpful assistant."
+                      className="min-h-[80px] font-mono text-sm"
+                      {...field}
+                    />
+                  </FormControl>
                   <FormDescription>
-                    Sets the behavior of the assistant. Use {"{{variables}}"} for simple values or {"{{json variable}}"} to stringify objects
+                    Sets the behavior of the assistant. Use {"{{variables}}"}{" "}
+                    for simple values or {"{{json variable}}"} to stringify
+                    objects
                   </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
+                  <FormMessage />
+                </FormItem>
+              )}
             />
             <FormField
               control={form.control}
               name="userPrompt"
               render={({ field }) => (
-              <FormItem>
-                <FormLabel>User Prompt</FormLabel>
-                <FormControl>
-                  <Textarea
-                     placeholder="Summarize this text: {{json httpResponse.data}}"
-                    className="min-h-[120px] font-mono text-sm"
-                    {...field}
-                  />
-                </FormControl>
+                <FormItem>
+                  <FormLabel>User Prompt</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Summarize this text: {{json httpResponse.data}}"
+                      className="min-h-[120px] font-mono text-sm"
+                      {...field}
+                    />
+                  </FormControl>
                   <FormDescription>
-                    The prompt to send to the AI. Use {"{{variables}}"} for simple values or {"{{json variable}}"} to stringify objects
+                    The prompt to send to the AI. Use {"{{variables}}"} for
+                    simple values or {"{{json variable}}"} to stringify objects
                   </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
+                  <FormMessage />
+                </FormItem>
+              )}
             />
             <DialogFooter className="mt-4">
               <Button type="submit">Save</Button>
