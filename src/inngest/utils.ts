@@ -1,7 +1,7 @@
-import { Connection, Node } from "@/generated/prisma";
-import toposort from "toposort";
-import { inngest } from "./client";
 import { createId } from "@paralleldrive/cuid2";
+import toposort from "toposort";
+import type { Connection, Node } from "@/generated/prisma";
+import { inngest } from "./client";
 
 export const topologicalSort = (
   nodes: Node[],
@@ -44,14 +44,22 @@ export const topologicalSort = (
     throw error;
   }
 
-  // Map sorted IDs back to node objects
+  // Map sorted IDs back to node objects. Ignore dangling connection IDs instead
+  // of asserting because database state can drift while a workflow is edited.
   const nodeMap = new Map(nodes.map((n) => [n.id, n]));
-  return sortedNodeIds.map((id) => nodeMap.get(id)!).filter(Boolean);
+  return sortedNodeIds.reduce<Node[]>((sortedNodes, id) => {
+    const node = nodeMap.get(id);
+    if (node) {
+      sortedNodes.push(node);
+    }
+
+    return sortedNodes;
+  }, []);
 };
 
 export const sendWorkflowExecution = async (data: {
   workflowId: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }) => {
   return inngest.send({
     name: "workflows/execute.workflow",
